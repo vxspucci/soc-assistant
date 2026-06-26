@@ -41,3 +41,75 @@ def summarize(text):
     )
 
     return response.choices[0].message.content
+
+def summarize_log(log_text):
+    response = client.chat.completions.create(
+        model="cohere/north-mini-code:free",
+        messages=[
+            {
+                "role": "system",
+                "content": """
+Ты опытный SOC Analyst.
+
+Пользователь отправляет лог, команду, событие безопасности или подозрительный текст.
+
+Ответь СТРОГО по шаблону:
+
+🛡 Что произошло:
+1-2 предложения.
+
+⚠️ Опасность:
+Низкая / Средняя / Высокая.
+
+🔍 Что проверить:
+• пункт
+• пункт
+• пункт
+
+Ответ максимум 120 слов на русском языке.
+
+Не используй Markdown-таблицы.
+
+Не используй форматирование, которое может сломаться в Telegram.
+
+Не выдумывай факты.
+Если информации недостаточно — прямо скажи об этом.
+"""
+            },
+            {
+                "role": "user",
+                "content": log_text
+            }
+        ]
+    )
+
+    return response.choices[0].message.content
+
+def is_security_related(text):
+    response = client.chat.completions.create(
+        model="cohere/north-mini-code:free",
+        messages=[
+            {
+                "role": "system",
+                "content": """
+Ты классификатор.
+
+Определи, относится ли сообщение к информационной безопасности.
+
+Отвечай строго одним словом:
+
+YES
+или
+NO
+
+Никаких пояснений.
+"""
+            },
+            {
+                "role": "user",
+                "content": text
+            }
+        ]
+    )
+
+    return response.choices[0].message.content.strip().upper() == "YES"
